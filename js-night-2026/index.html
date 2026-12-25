@@ -25,9 +25,9 @@
     }
     .deck-loader svg { width: 148px; fill: none; stroke: currentColor; stroke-width: 1.6; }
     .deck-loader .light {
-      stroke-dasharray: 18 178; stroke-dashoffset: 18; animation: loader-trace 1.65s linear infinite;
+      stroke-dasharray: 18 230; stroke-dashoffset: 18; animation: loader-trace 2s linear infinite;
     }
-    @keyframes loader-trace { to { stroke-dashoffset: -178; } }
+    @keyframes loader-trace { to { stroke-dashoffset: -230; } }
     @media (prefers-reduced-motion: reduce) { .deck-loader .light { animation: none; } }
   </style>
 </head>
@@ -37,20 +37,22 @@
       <path d="M10 91H138M18 84H130M25 77H123M28 41H120L74 15Z M35 46H113M39 72H109
                M43 46V72M49 46V72M65 46V72M71 46V72M87 46V72M93 46V72M105 46V72"
             opacity=".6"/>
-      <path class="light" d="M18 84H130" pathLength="160" aria-hidden="true"/>
+      <path class="light" d="M18 84L28 41L74 15L120 41L130 84H18" pathLength="230" aria-hidden="true"/>
     </svg>
     <span>Загрузка презентации…</span>
   </div>
   <script>
     {
       const light = document.querySelector('.deck-loader .light');
-      const steps = ['M10 91H138', 'M18 84H130', 'M25 77H123'];
-      let current = Math.floor(Math.random() * steps.length);
-      light.setAttribute('d', steps[current]);
+      const landings = ['L138 91H10', 'L130 84H18', 'L123 77H25'];
+      const ascent = 'M18 84L28 41L74 15L120 41';
+      const aimAt = (step) => light.setAttribute('d', ascent + landings[step]);
+      let current = Math.floor(Math.random() * landings.length);
+      aimAt(current);
       light.addEventListener('animationiteration', () => {
-        const offset = 1 + Math.floor(Math.random() * (steps.length - 1));
-        current = (current + offset) % steps.length;
-        light.setAttribute('d', steps[current]);
+        const offset = 1 + Math.floor(Math.random() * (landings.length - 1));
+        current = (current + offset) % landings.length;
+        aimAt(current);
       });
     }
   </script>
