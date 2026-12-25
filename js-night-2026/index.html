@@ -25,9 +25,9 @@
     }
     .deck-loader svg { width: 148px; fill: none; stroke: currentColor; stroke-width: 1.6; }
     .deck-loader .light {
-      stroke-dasharray: 18 230; animation: loader-trace 2s linear infinite;
+      stroke-dasharray: 18 178; stroke-dashoffset: 18; animation: loader-trace 1.65s linear infinite;
     }
-    @keyframes loader-trace { to { stroke-dashoffset: -248; } }
+    @keyframes loader-trace { to { stroke-dashoffset: -178; } }
     @media (prefers-reduced-motion: reduce) { .deck-loader .light { animation: none; } }
   </style>
 </head>
@@ -37,10 +37,23 @@
       <path d="M10 91H138M18 84H130M25 77H123M28 41H120L74 15Z M35 46H113M39 72H109
                M43 46V72M49 46V72M65 46V72M71 46V72M87 46V72M93 46V72M105 46V72"
             opacity=".6"/>
-      <path class="light" d="M18 84H130L120 41L74 15L28 41Z"/>
+      <path class="light" d="M18 84H130" pathLength="160" aria-hidden="true"/>
     </svg>
     <span>Загрузка презентации…</span>
   </div>
+  <script>
+    {
+      const light = document.querySelector('.deck-loader .light');
+      const steps = ['M10 91H138', 'M18 84H130', 'M25 77H123'];
+      let current = Math.floor(Math.random() * steps.length);
+      light.setAttribute('d', steps[current]);
+      light.addEventListener('animationiteration', () => {
+        const offset = 1 + Math.floor(Math.random() * (steps.length - 1));
+        current = (current + offset) % steps.length;
+        light.setAttribute('d', steps[current]);
+      });
+    }
+  </script>
   <hyperframes-slideshow tabindex="0">
     <hyperframes-player interactive width="1920" height="1080"></hyperframes-player>
     <script type="application/hyperframes-slideshow+json">{"slides": [{"sceneId": "cover", "fragments": [0.2]}, {"sceneId": "philosophy", "fragments": [1.17]}, {"sceneId": "video", "fragments": [1.87]}, {"sceneId": "tools", "fragments": [2.59]}, {"sceneId": "pyramids", "fragments": [9.06]}, {"sceneId": "early-web", "fragments": [16.06, 17.25]}, {"sceneId": "home", "fragments": [17.83, 18.22]}, {"sceneId": "trends", "fragments": [20.58, 22.5]}, {"sceneId": "prompting", "fragments": [25.96, 29.42]}, {"sceneId": "parallel", "fragments": [34.46, 35.2]}, {"sceneId": "planning", "fragments": [111.61, 114.41, 115.95]}, {"sceneId": "planning-payoff", "fragments": [117.62]}, {"sceneId": "quality", "fragments": [120.65]}, {"sceneId": "sdd-instruction", "fragments": [123.96]}, {"sceneId": "sdd-file", "fragments": [127.22]}, {"sceneId": "sdd-slogans", "fragments": [132.95, 134.02, 135.09, 136.16, 137.54, 138.98]}, {"sceneId": "matt-pocock", "fragments": [139.68]}, {"sceneId": "matt-career", "fragments": [142.76, 144.36]}, {"sceneId": "matt-skills", "fragments": [145.9]}, {"sceneId": "skills-tree", "fragments": [147.76, 148.67, 149.45]}, {"sceneId": "grilling", "fragments": [153.18, 154.14, 154.87, 155.43]}, {"sceneId": "to-spec", "fragments": [156.88, 157.91, 158.85]}, {"sceneId": "to-tickets", "fragments": [162.28]}, {"sceneId": "implement", "fragments": [165.32]}, {"sceneId": "context-zones", "fragments": [166.21]}, {"sceneId": "skills-workflow", "fragments": [167.74, 170.76, 171.75, 172.74]}, {"sceneId": "workflow-problems", "fragments": [173.53]}, {"sceneId": "implementation-focus", "fragments": [174.37, 175.47, 176.57, 177.02, 177.45, 177.88, 178.35]}, {"sceneId": "implement-spec", "fragments": [180.03, 190.4, 191.45, 192.05, 192.58, 193.13]}, {"sceneId": "metrics", "fragments": [194.28]}, {"sceneId": "grilling-time", "fragments": [194.93, 195.62]}, {"sceneId": "grilling-requirements", "fragments": [196.84]}, {"sceneId": "planning-cost", "fragments": [197.86]}, {"sceneId": "ticket-decisions", "fragments": [199.08]}, {"sceneId": "philosophy-return", "fragments": [200.06]}, {"sceneId": "real-engineers", "fragments": [200.84, 202.26, 204.02, 204.98]}, {"sceneId": "dark-factory", "fragments": [206.0, 207.3]}, {"sceneId": "software-factories", "fragments": [208.14]}, {"sceneId": "code-environment", "fragments": [208.95, 209.96, 210.94]}, {"sceneId": "engineering", "fragments": [211.76, 213.6, 216.55]}, {"sceneId": "thanks", "fragments": [217.65]}]}</script>
