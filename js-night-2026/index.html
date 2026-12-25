@@ -89,7 +89,7 @@
     }
 
   </script>
-  <script defer src="./player.js"></script>
+  <meta name="deck-player" content="./player.js">
   <script>
     async function loadComposition() {
       const loader = document.querySelector('.deck-loader');
@@ -109,6 +109,13 @@
       }
       if (!source) {
         player.setAttribute('srcdoc', composition);
+        await new Promise((resolve, reject) => {
+          const script = document.createElement('script');
+          script.src = document.querySelector('meta[name="deck-player"]').content;
+          script.onload = resolve;
+          script.onerror = reject;
+          document.head.append(script);
+        });
         return;
       }
       const bytes = Uint8Array.fromBase64
@@ -117,15 +124,12 @@
       player.setAttribute('srcdoc', new TextDecoder().decode(bytes));
       source.remove();
     }
-    const start = () => loadComposition().catch(() => {
-      document.querySelector('.deck-loader span').textContent =
-        'Не удалось загрузить презентацию. Обновите страницу.';
+    loadComposition().catch(() => {
+      const loader = document.querySelector('.deck-loader');
+      const label = loader.querySelector('span');
+      label.getAnimations().forEach((animation) => animation.cancel());
+      label.textContent = 'Не удалось загрузить презентацию. Обновите страницу.';
     });
-    if (document.querySelector('script[defer][src="./player.js"]')) {
-      document.addEventListener('DOMContentLoaded', start, { once: true });
-    } else {
-      start();
-    }
 
     const forward = [' ', 'PageDown', 'ArrowDown', 'ArrowRight'];
     const backward = ['PageUp', 'ArrowUp', 'ArrowLeft'];
