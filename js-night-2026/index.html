@@ -44,16 +44,24 @@
   <script>
     {
       const light = document.querySelector('.deck-loader .light');
-      const landings = ['L138 91H10', 'L130 84H18', 'L123 77H25'];
-      const ascent = 'M18 84L28 41L74 15L120 41';
-      const aimAt = (step) => light.setAttribute('d', ascent + landings[step]);
-      let current = Math.floor(Math.random() * landings.length);
-      aimAt(current);
-      light.addEventListener('animationiteration', () => {
-        const offset = 1 + Math.floor(Math.random() * (landings.length - 1));
-        current = (current + offset) % landings.length;
-        aimAt(current);
-      });
+      const steps = [
+        { left: 10, right: 138, y: 91 },
+        { left: 18, right: 130, y: 84 },
+        { left: 25, right: 123, y: 77 },
+      ];
+      const trace = (from, to) => {
+        light.setAttribute('d',
+          `M${from.left} ${from.y}L28 41L74 15L120 41L${to.right} ${to.y}H${to.left}`);
+      };
+      let current = 1;
+      const nextPass = () => {
+        const offset = 1 + Math.floor(Math.random() * (steps.length - 1));
+        const next = (current + offset) % steps.length;
+        trace(steps[current], steps[next]);
+        current = next;
+      };
+      nextPass();
+      light.addEventListener('animationiteration', nextPass);
     }
   </script>
   <hyperframes-slideshow tabindex="0">
@@ -821,10 +829,10 @@
       const loader = document.querySelector('.deck-loader');
       const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
       if (!reduceMotion && document.visibilityState === 'visible') {
-        await loader.querySelector('svg').animate(
+        await Promise.all(Array.from(loader.children, (element) => element.animate(
           [{ opacity: 1 }, { opacity: 0 }],
           { duration: 180, easing: 'ease-out', fill: 'forwards' }
-        ).finished;
+        ).finished));
       }
       const source = document.getElementById('composition-source');
       const bytes = Uint8Array.fromBase64
