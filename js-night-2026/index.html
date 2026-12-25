@@ -27,19 +27,34 @@
     .deck-loader .light {
       stroke-dasharray: 18 230; stroke-dashoffset: 18; animation: loader-trace 2s linear infinite;
     }
+    .deck-progress {
+      appearance: none; width: 160px; height: 3px; border: 0; background: #41382e;
+      color: #c9a76f; overflow: hidden;
+    }
+    .deck-progress::-webkit-progress-bar { background: #41382e; }
+    .deck-progress::-webkit-progress-value {
+      background: linear-gradient(100deg, #aa895a 34%, #f5dfb5 50%, #aa895a 66%);
+      background-size: 240% 100%; animation: loader-glint 1.8s linear infinite;
+    }
+    .deck-progress::-moz-progress-bar { background: #c9a76f; }
+    @keyframes loader-glint { to { background-position: -240% 0; } }
+    @media (prefers-reduced-motion: reduce) {
+      .deck-progress::-webkit-progress-value { animation: none; }
+    }
     @keyframes loader-trace { to { stroke-dashoffset: -230; } }
     @media (prefers-reduced-motion: reduce) { .deck-loader .light { animation: none; } }
   </style>
 </head>
 <body>
-  <div class="deck-loader" role="status">
+  <div class="deck-loader" data-deck-bytes="21681285">
     <svg viewBox="0 0 148 102" aria-hidden="true" stroke-linecap="round" stroke-linejoin="round">
       <path d="M10 91H138M18 84H130M25 77H123M28 41H120L74 15Z M35 46H113M39 72H109
                M43 46V72M49 46V72M65 46V72M71 46V72M87 46V72M93 46V72M105 46V72"
             opacity=".6"/>
       <path class="light" d="M18 84L28 41L74 15L120 41L130 84H18" pathLength="230" aria-hidden="true"/>
     </svg>
-    <span>Загрузка презентации…</span>
+    <span role="status">Загрузка презентации…</span>
+    <progress class="deck-progress" aria-label="Загрузка слайдов" value="0" max="1" hidden></progress>
   </div>
   <script>
     {
@@ -94,12 +109,28 @@
     async function loadComposition() {
       const loader = document.querySelector('.deck-loader');
       const source = document.getElementById('composition-source');
-      let response;
+      let composition;
       if (!source) {
-        response = await fetch('./slides.txt');
+        const progress = loader.querySelector('progress');
+        progress.max = Number(loader.dataset.deckBytes);
+        progress.hidden = false;
+        const response = await fetch('./slides.txt');
         if (!response.ok) throw new Error('Deck request failed: ' + response.status);
+        const reader = response.body.getReader();
+        const decoder = new TextDecoder();
+        const chunks = [];
+        let received = 0;
+        for (;;) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          received += value.byteLength;
+          progress.value = received;
+          chunks.push(decoder.decode(value, { stream: true }));
+        }
+        chunks.push(decoder.decode());
+        composition = chunks.join('');
+        progress.value = progress.max;
       }
-      const composition = response ? await response.text() : null;
       const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
       if (!reduceMotion && document.visibilityState === 'visible') {
         await Promise.all(Array.from(loader.children, (element) => element.animate(
@@ -128,6 +159,7 @@
       const loader = document.querySelector('.deck-loader');
       const label = loader.querySelector('span');
       label.getAnimations().forEach((animation) => animation.cancel());
+      loader.querySelector('progress').hidden = true;
       label.textContent = 'Не удалось загрузить презентацию. Обновите страницу.';
     });
 
